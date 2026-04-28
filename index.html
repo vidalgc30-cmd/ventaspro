@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0f0a1e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>VentasPro — Gestión Comercial</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ── VARIABLES ── */
+:root {
+  --bg: #0f0a1e;
+  --surface: #16102d;
+  --card: #1e1640;
+  --card2: #261d50;
+  --border: #2e2460;
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+  --accent3: #f59e0b;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warn: #f59e0b;
+  --text: #e2dff5;
+  --muted: #7c71b0;
+  --mono: 'JetBrains Mono', monospace;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --g1: linear-gradient(135deg, #7c3aed, #06b6d4);
+  --g2: linear-gradient(135deg, #f59e0b, #ef4444);
+  --radius: 14px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  min-height: 100vh;
+}
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#mainApp {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── LOGIN ── */
+.login-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, #1a0533 0%, #0f0a1e 60%);
+}
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+}
+.orb1 { width: 500px; height: 500px; background: #7c3aed; top: -100px; left: -100px; animation: float 8s ease-in-out infinite; }
+.orb2 { width: 400px; height: 400px; background: #06b6d4; bottom: -100px; right: -50px; animation: float 6s ease-in-out infinite reverse; }
+.orb3 { width: 300px; height: 300px; background: #f59e0b; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: float 10s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,30px)} }
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(22,16,45,0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 440px;
+  margin: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.logo-icon {
+  width: 52px; height: 52px;
+  background: var(--g1);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 1.1rem; color: #fff;
+  flex-shrink: 0;
+}
+.logo-name { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+.logo-sub { font-size: 0.75rem; color: var(--muted); }
+.login-footer { text-align: center; margin-top: 1rem; font-size: 0.82rem; color: var(--muted); }
+.login-footer a { color: var(--accent2); text-decoration: none; font-weight: 600; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  position: sticky; top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+.menu-btn {
+  background: none; border: none; color: var(--text);
+  font-size: 1.2rem; cursor: pointer; padding: 0.3rem;
+  border-radius: 6px;
+}
+.menu-btn:hover { background: var(--card); }
+.topbar-logo {
+  width: 34px; height: 34px;
+  background: var(--g1);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 0.85rem; color: #fff;
+}
+.topbar-title { font-weight: 700; font-size: 0.95rem; }
+.topbar-right { display: flex; align-items: center; gap: 0.5rem; position: relative; }
+.user-chip {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: border-color 0.2s;
+}
+.user-chip:hover { border-color: var(--accent); }
+.user-avatar {
+  width: 28px; height: 28px;
+  background: var(--g1);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.75rem; color: #fff;
+}
+.user-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem); right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 160px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+}
+.user-menu-item {
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+.user-menu-item:hover { background: var(--card); }
+
+/* ── SIDEBAR ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 60;
+}
+.sidebar {
+  position: fixed;
+  top: 0; left: -260px;
+  width: 240px;
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 70;
+  transition: left 0.25s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.sidebar.open { left: 0; }
+.sidebar-user {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-top: 0;
+}
+.sidebar-avatar {
+  width: 42px; height: 42px;
+  background: var(--g1);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1rem; color: #fff;
+  flex-shrink: 0;
+}
+.sidebar-name { font-weight: 700; font-size: 0.9rem; }
+.sidebar-role { font-size: 0.72rem; color: var(--muted); }
+.sidebar-nav { flex: 1; padding: 0.75rem 0.5rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.nav-item {
+  display: flex; align-items: center; gap: 0.65rem;
+  width: 100%; padding: 0.65rem 0.85rem;
+  background: none; border: none;
+  color: var(--muted);
+  font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; }
+.nav-icon { font-size: 1rem; }
+.sidebar-footer { padding: 1rem; font-size: 0.7rem; color: var(--muted); text-align: center; border-top: 1px solid var(--border); }
+
+/* ── CONTENT ── */
+.content-wrap {
+  flex: 1;
+  padding: 1.25rem;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+.section { display: none; }
+.section.active { display: block; animation: fadeUp 0.2s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;
+}
+.section-header h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+.header-date { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+
+/* ── STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--g1);
+  opacity: 0.06;
+}
+.stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.stat-value { font-family: var(--mono); font-size: 1.7rem; font-weight: 700; margin-top: 0.2rem; }
+.stat-icon { position: absolute; right: 0.75rem; top: 0.75rem; font-size: 1.4rem; opacity: 0.4; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.card-title {
+  font-weight: 700; font-size: 0.88rem;
+  margin-bottom: 0.85rem; color: var(--accent2);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.dash-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.dash-card-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.75rem; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ── FORMS ── */
+.form-group { margin-bottom: 0.75rem; }
+.form-group label {
+  display: block;
+  font-size: 0.72rem; font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 0.3rem;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.85rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 2.5rem; }
+.eye-btn {
+  position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; opacity: 0.5;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border: none; border-radius: 8px;
+  font-family: var(--font); font-size: 0.83rem; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6d28d9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,58,237,0.4); }
+.btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.85; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-full { width: 100%; margin-top: 0.5rem; padding: 0.7rem; }
+.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.75rem; border-radius: 6px; }
+.btn-icon { padding: 0.4rem; width: 30px; height: 30px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x: auto; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.data-table thead th {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.data-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.data-table tbody tr:hover { background: var(--card2); }
+.data-table tbody td { padding: 0.6rem 0.75rem; vertical-align: middle; }
+.actions-cell { display: flex; gap: 0.35rem; }
+
+/* ── CHIPS & BADGES ── */
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 99px;
+  font-size: 0.68rem; font-weight: 700;
+  font-family: var(--mono);
+}
+.badge-pendiente { background: rgba(245,158,11,0.15); color: var(--warn); }
+.badge-proceso   { background: rgba(6,182,212,0.15);  color: var(--accent2); }
+.badge-enviado   { background: rgba(124,58,237,0.15); color: var(--accent); }
+.badge-entregado { background: rgba(16,185,129,0.15); color: var(--success); }
+.badge-cancelado { background: rgba(239,68,68,0.15);  color: var(--danger); }
+
+/* ── FILTERS ── */
+.filters-bar {
+  display: flex; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.search-box {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  flex: 1; min-width: 200px;
+}
+.search-box input {
+  background: none; border: none; color: var(--text);
+  font-family: var(--font); font-size: 0.85rem;
+  outline: none; width: 100%;
+}
+.chips-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip-filter {
+  padding: 0.3rem 0.75rem;
+  border-radius: 99px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.chip-filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-filter:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+/* ── PEDIDO LAYOUT ── */
+.pedido-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.pedido-left { display: flex; flex-direction: column; gap: 0.75rem; }
+.pedido-right { position: sticky; top: 1rem; }
+
+.cliente-info-box {
+  background: rgba(6,182,212,0.08);
+  border: 1px solid rgba(6,182,212,0.2);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.cliente-info-name { font-weight: 700; margin-bottom: 0.15rem; }
+.cliente-info-detail { font-size: 0.78rem; color: var(--muted); }
+
+/* ── ART PICKER ── */
+.art-search-row { display: flex; gap: 0.5rem; align-items: flex-end; }
+.art-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+.art-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; flex-direction: column; gap: 0.2rem;
+  text-align: center;
+}
+.art-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(124,58,237,0.2); }
+.art-card-code { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+.art-card-name { font-size: 0.78rem; font-weight: 700; line-height: 1.3; }
+.art-card-price { font-family: var(--mono); font-size: 0.8rem; color: var(--accent2); margin-top: 0.1rem; }
+.art-card-stock { font-size: 0.65rem; margin-top: 0.1rem; }
+.stock-ok   { color: var(--success); }
+.stock-low  { color: var(--warn); }
+.stock-neg  { color: var(--danger); font-weight: 700; }
+
+/* ── PED LINEAS ── */
+.ped-lineas-list { min-height: 80px; max-height: 350px; overflow-y: auto; }
+.ped-linea {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.ped-linea:last-child { border: none; }
+.ped-linea-name { flex: 1; font-weight: 600; }
+.ped-linea-qty {
+  display: flex; align-items: center; gap: 0.3rem;
+}
+.qty-btn {
+  width: 24px; height: 24px;
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 5px; color: var(--text);
+  font-size: 0.9rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.qty-input {
+  width: 44px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 5px; color: var(--text);
+  font-family: var(--mono); font-size: 0.8rem;
+  padding: 0.15rem; outline: none;
+}
+.ped-linea-price { font-family: var(--mono); font-size: 0.78rem; color: var(--accent2); min-width: 60px; text-align: right; }
+.ped-linea-del { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.85rem; opacity: 0.7; }
+.ped-linea-del:hover { opacity: 1; }
+.ped-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.85rem 0 0.25rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+/* ── MODALS ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 150;
+  display: none;
+}
+.modal-overlay.open { display: block; }
+.modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -55%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 480px;
+  z-index: 160;
+  display: none;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.modal.open {
+  display: block;
+  animation: popIn 0.2s ease;
+}
+.modal-wide { max-width: 600px; }
+@keyframes popIn {
+  from { opacity: 0; transform: translate(-50%,-58%); }
+  to   { opacity: 1; transform: translate(-50%,-50%); }
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.modal-title { font-size: 1.05rem; font-weight: 800; }
+.modal-close {
+  background: var(--card); border: none; color: var(--muted);
+  width: 28px; height: 28px; border-radius: 50%;
+  cursor: pointer; font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: var(--danger); }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.1rem; }
+
+/* ── MISC ── */
+.error-msg {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.info-box {
+  background: rgba(6,182,212,0.08);
+  border: 1px solid rgba(6,182,212,0.2);
+  color: var(--accent2);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.profile-avatar-big {
+  width: 72px; height: 72px;
+  background: var(--g1);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 800; color: #fff;
+  margin: 0 auto 1.25rem;
+}
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  background: var(--success);
+  color: #fff;
+  font-weight: 700; font-size: 0.82rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 10px;
+  z-index: 300;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s;
+  pointer-events: none;
+  max-width: 300px;
+}
+#toast.show { opacity: 1; transform: none; }
+#toast.error { background: var(--danger); }
+#toast.warn  { background: var(--warn); color: #000; }
+
+/* ── CLIENT SELECTOR ── */
+.cli-sel-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cli-sel-item:hover { background: var(--card); }
+.cli-sel-name { font-weight: 600; font-size: 0.85rem; }
+.cli-sel-code { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .pedido-layout { grid-template-columns: 1fr; }
+  .pedido-right { position: static; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .form-row2 { grid-template-columns: 1fr; }
+  .art-picker { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .content-wrap { padding: 0.75rem; }
+  .modal { max-width: calc(100% - 2rem); }
+}
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .topbar-title { display: none; }
+}
+
+/* ── THEME GRID ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 0.75rem;
+}
+.theme-dot {
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  cursor: pointer;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  font-size: 0.72rem; color: var(--muted);
+}
+.theme-dot:hover { background: var(--card2); color: var(--text); }
+.theme-dot.active { border-color: var(--accent); background: var(--card2); color: var(--text); }
+.theme-dot-inner {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+.theme-dot:hover .theme-dot-inner { transform: scale(1.1); }
+.theme-dot.active .theme-dot-inner { transform: scale(1.05); outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ── TOGGLE SWITCH ── */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px; height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 2px; top: 2px;
+  background: var(--muted);
+  border-radius: 50%;
+  transition: all 0.25s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); background: #fff; }
+
+/* ── BUTTON CONTROL LIST ── */
+.btn-ctrl-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+}
+.btn-ctrl-item:last-child { border-bottom: none; }
+.btn-ctrl-label { font-size: 0.83rem; font-weight: 600; margin-bottom: 0.15rem; }
+.btn-ctrl-desc { font-size: 0.72rem; color: var(--muted); }
+
+/* ── ART SEARCH ENHANCED ── */
+.art-search-box {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.art-search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+}
+.art-search-box input {
+  background: none; border: none; color: var(--text);
+  font-family: var(--font); font-size: 0.85rem;
+  outline: none; width: 100%;
+}
+.art-search-icon { color: var(--muted); font-size: 1rem; }
+
+/* ── ADMIN BADGE ── */
+.badge-admin { background: rgba(124,58,237,0.2); color: #7c3aed; }
+.badge-user  { background: rgba(6,182,212,0.2); color: #06b6d4; }
+
+/* ── SHARE MODAL BTNS ── */
+#shareModal .btn { font-size: 0.85rem; text-align: left; }
+#shareModal .btn small { display: block; font-size: 0.72rem; }
+
+/* ── EDIT PEDIDO HIGHLIGHT ── */
+#pedSaveBtn.editing { background: var(--accent2) !important; }
+
+
+/* ── EXTRA RESPONSIVE FIXES ── */
+@media (max-width: 600px) {
+  .modal {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    border-radius: 20px 20px 0 0;
+    max-width: 100%;
+    max-height: 85vh;
+  }
+  .modal.open {
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-wide {
+    max-width: 100%;
+  }
+  .login-card {
+    margin: 0.5rem;
+    padding: 1.5rem 1.2rem;
+    border-radius: 16px;
+  }
+  .stats-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chips-filter {
+    gap: 0.3rem;
+  }
+  .chip-filter {
+    font-size: 0.68rem;
+    padding: 0.25rem 0.5rem;
+  }
+  .data-table thead th {
+    font-size: 0.62rem;
+    padding: 0.4rem 0.4rem;
+  }
+  .data-table tbody td {
+    padding: 0.45rem 0.4rem;
+    font-size: 0.78rem;
+  }
+  .section-header h2 {
+    font-size: 1.1rem;
+  }
+  .content-wrap {
+    padding: 0.6rem;
+  }
+  /* Touch-friendly buttons */
+  .btn {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 34px;
+  }
+  .nav-item {
+    padding: 0.75rem 0.85rem;
+    min-height: 44px;
+  }
+  /* Prevent zoom on input focus in iOS */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  .pedido-layout {
+    grid-template-columns: 1fr;
+  }
+  .art-picker {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
+
+@media (min-width: 769px) {
+  /* On desktop/tablet, show sidebar permanently if wide enough */
+  @media (min-width: 1024px) {
+    .sidebar {
+      left: 0 !important;
+      box-shadow: none;
+    }
+    .content-wrap {
+      margin-left: 240px;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .sidebar-overlay {
+      display: none !important;
+    }
+  }
+}
+
+/* Safe area for notched phones */
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Smooth scrolling */
+* { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+
+/* Better tap highlighting */
+button, a, [onclick] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Fix modal centering on desktop */
+@media (min-width: 601px) {
+  .modal {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+  }
+  .modal.open {
+    transform: translate(-50%, -50%);
+    animation: popIn 0.2s ease;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="screen active">
+    <div class="login-bg">
+      <div class="login-orb orb1"></div>
+      <div class="login-orb orb2"></div>
+      <div class="login-orb orb3"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">VP</div>
+        <div>
+          <div class="logo-name">VentasPro</div>
+          <div class="logo-sub">Gestión Comercial</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" id="loginUser" placeholder="Tu usuario..." autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+          <button class="eye-btn" onclick="togglePass('loginPass',this)">👁</button>
+        </div>
+      </div>
+      <div id="loginError" class="error-msg" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar →</button>
+      <div class="login-footer" data-btnkey="btn-registro">
+        ¿No tienes cuenta? <a href="#" onclick="showScreen('registerScreen')">Regístrate</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER SCREEN -->
+  <div id="registerScreen" class="screen">
+    <div class="login-bg">
+      <div class="login-orb orb1"></div>
+      <div class="login-orb orb2"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon" style="background:var(--g2)">✦</div>
+        <div>
+          <div class="logo-name">Registro</div>
+          <div class="logo-sub">Crea tu cuenta</div>
+        </div>
+      </div>
+      <div class="form-row2">
+        <div class="form-group">
+          <label>Nombre completo *</label>
+          <input type="text" id="regNombre" placeholder="Juan García"/>
+        </div>
+        <div class="form-group">
+          <label>Usuario *</label>
+          <input type="text" id="regUser" placeholder="jgarcia"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="juan@empresa.com"/>
+      </div>
+      <div class="form-row2">
+        <div class="form-group">
+          <label>Contraseña *</label>
+          <div class="pass-wrap">
+            <input type="password" id="regPass" placeholder="••••••••"/>
+            <button class="eye-btn" onclick="togglePass('regPass',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirmar *</label>
+          <input type="password" id="regPass2" placeholder="••••••••"/>
+        </div>
+      </div>
+      <div id="regError" class="error-msg" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Crear cuenta →</button>
+      <div class="login-footer">
+        ¿Ya tienes cuenta? <a href="#" onclick="showScreen('loginScreen')">Inicia sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="screen" style="display:none;flex-direction:column">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()" id="menuBtn">☰</button>
+        <div class="topbar-logo">VP</div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip" onclick="toggleUserMenu()">
+          <div class="user-avatar" id="topAvatar">?</div>
+          <span id="topUserName">Usuario</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="user-menu" id="userMenu" style="display:none">
+          <div class="user-menu-item" onclick="showSection('perfil')">👤 Mi perfil</div>
+          <div class="user-menu-item admin-only" onclick="showSection('adminPanel')" style="display:none">⚙️ Panel Admin</div>
+          <div class="user-menu-item" onclick="doLogout()">🚪 Cerrar sesión</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sideAvatar">?</div>
+        <div>
+          <div class="sidebar-name" id="sideUserName">Usuario</div>
+          <div class="sidebar-role" id="sideUserRole">Comercial</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showSection('dashboard')" data-section="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="showSection('nuevoPedido');editingPedidoId=null;" data-section="nuevoPedido" data-btnkey="btn-nuevo-pedido">
+          <span class="nav-icon">➕</span> Nuevo Pedido
+        </button>
+        <button class="nav-item" onclick="showSection('pedidos')" data-section="pedidos">
+          <span class="nav-icon">📋</span> Pedidos
+        </button>
+        <button class="nav-item" onclick="showSection('clientes')" data-section="clientes">
+          <span class="nav-icon">👥</span> Clientes
+        </button>
+        <button class="nav-item" onclick="showSection('articulos')" data-section="articulos">
+          <span class="nav-icon">📦</span> Artículos
+        </button>
+        <button class="nav-item admin-only" onclick="showSection('usuarios')" data-section="usuarios" style="display:none">
+          <span class="nav-icon">🔑</span> Usuarios
+        </button>
+        <button class="nav-item admin-only" onclick="showSection('adminPanel')" data-section="adminPanel" style="display:none">
+          <span class="nav-icon">⚙️</span> Panel Admin
+        </button>
+        <button class="nav-item" onclick="showSection('perfil')" data-section="perfil">
+          <span class="nav-icon">⚙️</span> Mi Perfil
+        </button>
+      </nav>
+      <div class="sidebar-footer">VentasPro v2.1</div>
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content-wrap" id="contentWrap">
+
+      <!-- DASHBOARD -->
+      <section class="section active" id="sec-dashboard">
+        <div class="section-header">
+          <h2>Dashboard</h2>
+          <div class="header-date" id="dashDate"></div>
+        </div>
+        <div class="stats-row" id="statsRow"></div>
+        <div class="dash-grid">
+          <div class="dash-card">
+            <div class="dash-card-title">📋 Últimos pedidos</div>
+            <div id="dashPedidos"></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-title">⚠️ Stock crítico</div>
+            <div id="dashStock"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NUEVO PEDIDO -->
+      <section class="section" id="sec-nuevoPedido">
+        <div class="section-header">
+          <h2 id="nuevoPedidoTitle">Nuevo Pedido</h2>
+        </div>
+        <div class="pedido-layout">
+          <!-- LEFT: datos del pedido -->
+          <div class="pedido-left">
+            <div class="card">
+              <div class="card-title">📋 Datos del pedido</div>
+              <div class="form-row2">
+                <div class="form-group">
+                  <label>Nº Cliente</label>
+                  <div style="display:flex;gap:0.4rem">
+                    <input type="text" id="pedNumCliente" placeholder="Código..." oninput="buscarClientePorCodigo()"/>
+                    <button class="btn btn-sm btn-ghost" onclick="openClienteSelector()">🔍</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Fecha pedido</label>
+                  <input type="date" id="pedFecha"/>
+                </div>
+              </div>
+              <div class="cliente-info-box" id="clienteInfoBox" style="display:none">
+                <div class="cliente-info-name" id="ciNombre">—</div>
+                <div class="cliente-info-detail" id="ciDireccion">—</div>
+                <div class="cliente-info-detail" id="ciTelefono">—</div>
+              </div>
+              <div class="form-row2">
+                <div class="form-group">
+                  <label>Dirección entrega</label>
+                  <input type="text" id="pedDireccion" placeholder="Dirección..."/>
+                </div>
+                <div class="form-group">
+                  <label>Fecha entrega</label>
+                  <input type="date" id="pedFechaEntrega"/>
+                </div>
+              </div>
+              <div class="form-row2">
+                <div class="form-group">
+                  <label>Comercial</label>
+                  <input type="text" id="pedComercial" readonly style="opacity:0.7"/>
+                </div>
+                <div class="form-group">
+                  <label>Estado</label>
+                  <select id="pedEstado">
+                    <option value="pendiente">⏳ Pendiente</option>
+                    <option value="proceso">🔄 En proceso</option>
+                    <option value="enviado">🚚 Enviado</option>
+                    <option value="entregado">✅ Entregado</option>
+                    <option value="cancelado">❌ Cancelado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Notas del pedido</label>
+                <textarea id="pedNotas" rows="2" placeholder="Observaciones..."></textarea>
+              </div>
+            </div>
+
+            <!-- AÑADIR ARTÍCULO -->
+            <div class="card">
+              <div class="card-title">➕ Añadir artículo</div>
+              <div class="art-search-row">
+                <div class="search-box" style="flex:1;margin-bottom:0.75rem">
+                  <span style="font-size:1rem">🔍</span>
+                  <input type="text" id="artSearch" placeholder="Buscar por código, nombre, categoría..." oninput="filterArtPicker()" style="background:none;border:none;color:var(--text);font-family:var(--font);font-size:0.85rem;outline:none;width:100%"/>
+                </div>
+              </div>
+              <div class="art-picker" id="artPicker"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: líneas del pedido -->
+          <div class="pedido-right">
+            <div class="card" style="position:sticky;top:1rem">
+              <div class="card-title">🛒 Líneas del pedido</div>
+              <div id="pedLineas" class="ped-lineas-list"></div>
+              <div class="ped-total-row">
+                <span>TOTAL</span>
+                <span id="pedTotal" style="font-family:var(--mono);font-size:1.4rem;color:var(--accent)">0,00 €</span>
+              </div>
+              <div style="display:flex;gap:0.5rem;margin-top:0.75rem">
+                <button class="btn btn-ghost btn-sm" onclick="clearPedido()">Limpiar</button>
+                <button class="btn btn-primary" style="flex:1" id="pedSaveBtn" onclick="savePedido()">💾 Guardar pedido</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PEDIDOS -->
+      <section class="section" id="sec-pedidos">
+        <div class="section-header">
+          <h2>Pedidos</h2>
+          <button class="btn btn-primary btn-sm" onclick="editingPedidoId=null;showSection('nuevoPedido')" data-btnkey="btn-nuevo-pedido-header">➕ Nuevo</button>
+        </div>
+        <div class="filters-bar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="pedSearch" placeholder="Buscar cliente, comercial, nº pedido..." oninput="renderPedidos()"/>
+          </div>
+          <div class="chips-filter" id="pedEstadoFilter">
+            <button class="chip-filter active" data-val="" onclick="setPedFilter('')">Todos</button>
+            <button class="chip-filter" data-val="pendiente" onclick="setPedFilter('pendiente')">⏳ Pendiente</button>
+            <button class="chip-filter" data-val="proceso" onclick="setPedFilter('proceso')">🔄 Proceso</button>
+            <button class="chip-filter" data-val="enviado" onclick="setPedFilter('enviado')">🚚 Enviado</button>
+            <button class="chip-filter" data-val="entregado" onclick="setPedFilter('entregado')">✅ Entregado</button>
+            <button class="chip-filter" data-val="cancelado" onclick="setPedFilter('cancelado')">❌ Cancelado</button>
+          </div>
+        </div>
+        <div id="pedidosTable" class="table-wrap"></div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section class="section" id="sec-clientes">
+        <div class="section-header">
+          <h2>Clientes</h2>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn btn-ghost btn-sm" onclick="importExcel('clientes')" data-btnkey="btn-import-clientes">📥 Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="openClienteModal()" data-btnkey="btn-nuevo-cliente">➕ Nuevo</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="cliSearch" placeholder="Nombre, código, ciudad..." oninput="renderClientes()"/>
+          </div>
+        </div>
+        <div id="clientesTable" class="table-wrap"></div>
+      </section>
+
+      <!-- ARTÍCULOS -->
+      <section class="section" id="sec-articulos">
+        <div class="section-header">
+          <h2>Artículos</h2>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn btn-ghost btn-sm" onclick="importExcel('articulos')" data-btnkey="btn-import-articulos">📥 Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="openArticuloModal()" data-btnkey="btn-nuevo-articulo">➕ Nuevo</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="artTabSearch" placeholder="Código, nombre, categoría..." oninput="renderArticulos()"/>
+          </div>
+        </div>
+        <div id="articulosTable" class="table-wrap"></div>
+      </section>
+
+      <!-- USUARIOS (ADMIN) -->
+      <section class="section" id="sec-usuarios">
+        <div class="section-header">
+          <h2>Gestión de Usuarios</h2>
+        </div>
+        <div id="usuariosTable" class="table-wrap"></div>
+      </section>
+
+      <!-- ADMIN PANEL -->
+      <section class="section" id="sec-adminPanel">
+        <div class="section-header">
+          <h2>⚙️ Panel de Administración</h2>
+        </div>
+
+        <!-- TEMAS -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title">🎨 Color de interfaz</div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem">Elige el tema de color para toda la aplicación. Se aplica a todos los dispositivos vinculados a esta sesión.</p>
+          <div class="theme-grid">
+            <div class="theme-dot active" data-theme="purple" onclick="setTheme('purple')" title="Púrpura (original)">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)"></div>
+              <span>Púrpura</span>
+            </div>
+            <div class="theme-dot" data-theme="blue" onclick="setTheme('blue')" title="Azul marino">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#2563eb,#06b6d4)"></div>
+              <span>Azul</span>
+            </div>
+            <div class="theme-dot" data-theme="green" onclick="setTheme('green')" title="Verde esmeralda">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#059669,#34d399)"></div>
+              <span>Verde</span>
+            </div>
+            <div class="theme-dot" data-theme="dark" onclick="setTheme('dark')" title="Negro con rojo">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#e11d48,#f59e0b)"></div>
+              <span>Dark</span>
+            </div>
+            <div class="theme-dot" data-theme="ocean" onclick="setTheme('ocean')" title="Océano">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#0891b2,#38bdf8)"></div>
+              <span>Océano</span>
+            </div>
+            <div class="theme-dot" data-theme="sunset" onclick="setTheme('sunset')" title="Atardecer">
+              <div class="theme-dot-inner" style="background:linear-gradient(135deg,#ea580c,#f59e0b)"></div>
+              <span>Sunset</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROL DE BOTONES -->
+        <div class="card">
+          <div class="card-title">🔒 Control de botones y accesos</div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem">Activa o desactiva botones que verán todos los usuarios (incluyendo comerciales). Los cambios se aplican inmediatamente.</p>
+          <div id="buttonControlList"></div>
+        </div>
+      </section>
+
+      <!-- PERFIL -->
+      <section class="section" id="sec-perfil">
+        <div class="section-header"><h2>Mi Perfil</h2></div>
+        <div class="card" style="max-width:500px">
+          <div class="profile-avatar-big" id="profileAvatarBig">?</div>
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="profNombre"/>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profEmail"/>
+          </div>
+          <div class="card-title" style="margin:1rem 0 0.75rem">Cambiar contraseña</div>
+          <div class="form-group">
+            <label>Contraseña actual</label>
+            <input type="password" id="profPassActual" placeholder="••••••••"/>
+          </div>
+          <div class="form-row2">
+            <div class="form-group">
+              <label>Nueva contraseña</label>
+              <input type="password" id="profPassNueva" placeholder="••••••••"/>
+            </div>
+            <div class="form-group">
+              <label>Confirmar</label>
+              <input type="password" id="profPassConf" placeholder="••••••••"/>
+            </div>
+          </div>
+          <div id="profMsg" class="error-msg" style="display:none"></div>
+          <button class="btn btn-primary btn-full" onclick="savePerfil()">💾 Guardar cambios</button>
+        </div>
+      </section>
+
+    </div><!-- /content-wrap -->
+  </div><!-- /mainApp -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeAllModals()"></div>
+
+<!-- Modal Cliente -->
+<div class="modal" id="clienteModal">
+  <div class="modal-header">
+    <div class="modal-title" id="cliModalTitle">Nuevo Cliente</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div class="form-row2">
+    <div class="form-group"><label>Código cliente *</label><input type="text" id="cliCodigo" placeholder="C001"/></div>
+    <div class="form-group"><label>Nombre *</label><input type="text" id="cliNombre" placeholder="Empresa S.L."/></div>
+  </div>
+  <div class="form-row2">
+    <div class="form-group"><label>CIF/NIF</label><input type="text" id="cliCif" placeholder="B12345678"/></div>
+    <div class="form-group"><label>Teléfono</label><input type="tel" id="cliTel" placeholder="600 000 000"/></div>
+  </div>
+  <div class="form-group"><label>Dirección</label><input type="text" id="cliDir" placeholder="Calle, número..."/></div>
+  <div class="form-row2">
+    <div class="form-group"><label>Ciudad</label><input type="text" id="cliCiudad" placeholder="Madrid"/></div>
+    <div class="form-group"><label>CP</label><input type="text" id="cliCp" placeholder="28001"/></div>
+  </div>
+  <div class="form-group"><label>Email</label><input type="email" id="cliEmail" placeholder="cliente@empresa.com"/></div>
+  <div class="form-group"><label>Notas</label><textarea id="cliNotas" rows="2"></textarea></div>
+  <div id="cliError" class="error-msg" style="display:none"></div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeAllModals()">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveCliente()">Guardar</button>
+  </div>
+</div>
+
+<!-- Modal Artículo -->
+<div class="modal" id="articuloModal">
+  <div class="modal-header">
+    <div class="modal-title" id="artModalTitle">Nuevo Artículo</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div class="form-row2">
+    <div class="form-group"><label>Código *</label><input type="text" id="artCodigo" placeholder="ART001"/></div>
+    <div class="form-group"><label>Nombre *</label><input type="text" id="artNombre" placeholder="Producto..."/></div>
+  </div>
+  <div class="form-row2">
+    <div class="form-group"><label>Categoría</label><input type="text" id="artCategoria" placeholder="Ej: Electrónica"/></div>
+    <div class="form-group"><label>Unidad</label>
+      <select id="artUnidad"><option>ud</option><option>kg</option><option>lt</option><option>m</option><option>caja</option><option>palet</option></select>
+    </div>
+  </div>
+  <div class="form-row2">
+    <div class="form-group"><label>Precio (€) *</label><input type="number" id="artPrecio" placeholder="0.00" step="0.01" min="0"/></div>
+    <div class="form-group"><label>Stock</label><input type="number" id="artStock" placeholder="0"/></div>
+  </div>
+  <div class="form-group"><label>Descripción</label><textarea id="artDesc" rows="2"></textarea></div>
+  <div id="artError" class="error-msg" style="display:none"></div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeAllModals()">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveArticulo()">Guardar</button>
+  </div>
+</div>
+
+<!-- Modal Selector Cliente -->
+<div class="modal modal-wide" id="clienteSelectorModal">
+  <div class="modal-header">
+    <div class="modal-title">Seleccionar cliente</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div class="search-box" style="margin-bottom:0.75rem">
+    <span>🔍</span>
+    <input type="text" id="cliSelectorSearch" placeholder="Código, nombre..." oninput="renderClienteSelector()"/>
+  </div>
+  <div id="cliSelectorList" style="max-height:320px;overflow-y:auto"></div>
+</div>
+
+<!-- Modal Ver Pedido -->
+<div class="modal modal-wide" id="viewPedidoModal">
+  <div class="modal-header">
+    <div class="modal-title">Detalle pedido</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div id="viewPedidoContent"></div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeAllModals()">Cerrar</button>
+    <button class="btn btn-ghost" onclick="editPedido(document.getElementById('viewPedidoModal').dataset.pedidoId)" style="color:var(--accent2)">✏️ Modificar</button>
+    <button class="btn btn-primary" onclick="compartirPedido()" data-btnkey="btn-compartir-pedido">📤 Compartir / Imprimir</button>
+  </div>
+</div>
+
+<!-- Modal Compartir Pedido -->
+<div class="modal" id="shareModal">
+  <div class="modal-header">
+    <div class="modal-title">📤 Compartir pedido</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div style="display:grid;gap:0.65rem;margin-top:0.5rem">
+    <button class="btn btn-ghost" onclick="copiarPedido()" style="justify-content:flex-start;gap:0.75rem;padding:0.85rem 1rem">
+      📋 <span><strong>Copiar al portapapeles</strong><br><small style="color:var(--muted);font-weight:400">Copia el texto del pedido</small></span>
+    </button>
+    <button class="btn btn-ghost" onclick="compartirWhatsApp()" style="justify-content:flex-start;gap:0.75rem;padding:0.85rem 1rem">
+      💬 <span><strong>Enviar por WhatsApp</strong><br><small style="color:var(--muted);font-weight:400">Abre WhatsApp con el pedido</small></span>
+    </button>
+    <button class="btn btn-ghost" onclick="compartirEmail()" style="justify-content:flex-start;gap:0.75rem;padding:0.85rem 1rem">
+      📧 <span><strong>Enviar por Email</strong><br><small style="color:var(--muted);font-weight:400">Abre tu cliente de correo</small></span>
+    </button>
+    <button class="btn btn-primary" onclick="imprimirPedido()" style="justify-content:flex-start;gap:0.75rem;padding:0.85rem 1rem">
+      🖨️ <span><strong>Imprimir / PDF</strong><br><small style="opacity:0.8;font-weight:400">Abre versión imprimible</small></span>
+    </button>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeAllModals()">Cerrar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- Import Excel modal -->
+<div class="modal" id="importModal">
+  <div class="modal-header">
+    <div class="modal-title" id="importTitle">Importar desde Excel</div>
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+  </div>
+  <div id="importInfo" class="info-box"></div>
+  <div class="form-group" style="margin-top:1rem">
+    <label>Selecciona archivo Excel (.xlsx / .csv)</label>
+    <input type="file" id="importFile" accept=".xlsx,.xls,.csv" onchange="handleImport()"/>
+  </div>
+  <div id="importPreview"></div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeAllModals()">Cancelar</button>
+    <button class="btn btn-primary" id="importConfirmBtn" style="display:none" onclick="confirmImport()">✅ Importar</button>
+  </div>
+</div>
+
+
+
+
+
+
+<!-- XLSX library inline fallback via CDN with crossorigin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
+<script>
+// Sidebar auto-show en pantallas grandes
+function updateSidebarForScreenSize() {
+  const w = window.innerWidth;
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (!sidebar) return;
+  if (w >= 1024) {
+    sidebar.classList.add('open');
+    if (overlay) overlay.style.display = 'none';
+  } else {
+    sidebar.classList.remove('open');
+    if (overlay) overlay.style.display = 'none';
+  }
+}
+window.addEventListener('resize', updateSidebarForScreenSize);
+document.addEventListener('DOMContentLoaded', updateSidebarForScreenSize);
+</script>
+<script>
+// ══════════════════════════════════════════════════════
+//  VentasPro v2.1 — app.js
+//  Nuevas funciones: modificar pedido, lupa artículos,
+//  cancelar usuarios, temas/colores, control botones admin,
+//  compartir/imprimir pedido, ocultar botones
+// ══════════════════════════════════════════════════════
+
+// ── DATA HELPERS ────────────────────────────────────────
+const DB = {
+  get: k => JSON.parse(localStorage.getItem('vp_' + k) || 'null'),
+  set: (k, v) => localStorage.setItem('vp_' + k, JSON.stringify(v)),
+  arr: k => JSON.parse(localStorage.getItem('vp_' + k) || '[]'),
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('es-ES') : '—';
+const fmtMoney = n => parseFloat(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €';
+
+// ── STATE ────────────────────────────────────────────────
+let currentUser = null;
+let pedidoLineas = [];
+let pedidoClienteId = null;
+let currentPedFilter = '';
+let editingId = { cliente: null, articulo: null };
+let importTarget = null;
+let importData = null;
+let editingPedidoId = null; // Para modificar pedidos
+
+// ── THEMES ──────────────────────────────────────────────
+const THEMES = {
+  purple: { accent: '#7c3aed', accent2: '#06b6d4', bg: '#0f0a1e', surface: '#16102d', card: '#1e1640', card2: '#261d50', border: '#2e2460', text: '#e2dff5', muted: '#7c71b0' },
+  blue:   { accent: '#2563eb', accent2: '#06b6d4', bg: '#0a0f1e', surface: '#101628', card: '#151e3a', card2: '#1c2748', border: '#1e3060', text: '#dde6ff', muted: '#5a7ab0' },
+  green:  { accent: '#059669', accent2: '#34d399', bg: '#0a1a14', surface: '#0e2019', card: '#14302a', card2: '#193d33', border: '#1f4a3e', text: '#d1fae5', muted: '#5aaa88' },
+  dark:   { accent: '#e11d48', accent2: '#f59e0b', bg: '#0a0a0a', surface: '#111111', card: '#1a1a1a', card2: '#222222', border: '#2a2a2a', text: '#f0f0f0', muted: '#666666' },
+  ocean:  { accent: '#0891b2', accent2: '#38bdf8', bg: '#0a1520', surface: '#0f1d2a', card: '#152534', card2: '#1a2d3e', border: '#1e3548', text: '#e0f2fe', muted: '#5a90b8' },
+  sunset: { accent: '#ea580c', accent2: '#f59e0b', bg: '#1a0f0a', surface: '#21140f', card: '#2d1c14', card2: '#3a231a', border: '#4a2c1f', text: '#fff1e6', muted: '#aa7058' },
+};
+
+function applyTheme(name) {
+  const t = THEMES[name] || THEMES.purple;
+  const root = document.documentElement;
+  root.style.setProperty('--accent', t.accent);
+  root.style.setProperty('--accent2', t.accent2);
+  root.style.setProperty('--bg', t.bg);
+  root.style.setProperty('--surface', t.surface);
+  root.style.setProperty('--card', t.card);
+  root.style.setProperty('--card2', t.card2);
+  root.style.setProperty('--border', t.border);
+  root.style.setProperty('--text', t.text);
+  root.style.setProperty('--muted', t.muted);
+  // update meta theme
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t.bg;
+}
+
+function loadTheme() {
+  const saved = DB.get('theme') || 'purple';
+  applyTheme(saved);
+}
+
+function setTheme(name) {
+  DB.set('theme', name);
+  applyTheme(name);
+  // update active dot
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === name));
+  toast('🎨 Tema aplicado');
+}
+
+// ── HIDDEN BUTTONS (Admin Control) ───────────────────────
+function getHiddenButtons() {
+  return DB.get('hiddenButtons') || [];
+}
+function toggleButtonVisibility(btnKey) {
+  const hidden = getHiddenButtons();
+  const idx = hidden.indexOf(btnKey);
+  if (idx >= 0) hidden.splice(idx, 1);
+  else hidden.push(btnKey);
+  DB.set('hiddenButtons', hidden);
+  applyHiddenButtons();
+  renderButtonControl();
+}
+function applyHiddenButtons() {
+  const hidden = getHiddenButtons();
+  document.querySelectorAll('[data-btnkey]').forEach(el => {
+    const key = el.dataset.btnkey;
+    if (hidden.includes(key)) {
+      el.style.display = 'none';
+    } else {
+      el.style.display = '';
+    }
+  });
+}
+
+// Button definitions for admin control
+const BUTTON_DEFS = [
+  { key: 'btn-nuevo-pedido', label: '➕ Nuevo Pedido (sidebar)', desc: 'Botón nuevo pedido en menú' },
+  { key: 'btn-nuevo-pedido-header', label: '➕ Nuevo (cabecera pedidos)', desc: 'En la sección Pedidos' },
+  { key: 'btn-nuevo-cliente', label: '➕ Nuevo Cliente', desc: 'Botón añadir cliente' },
+  { key: 'btn-import-clientes', label: '📥 Importar Clientes Excel', desc: 'Importación masiva clientes' },
+  { key: 'btn-nuevo-articulo', label: '➕ Nuevo Artículo', desc: 'Botón añadir artículo' },
+  { key: 'btn-import-articulos', label: '📥 Importar Artículos Excel', desc: 'Importación masiva artículos' },
+  { key: 'btn-del-pedido', label: '🗑 Eliminar Pedido', desc: 'Papelera en tabla pedidos' },
+  { key: 'btn-del-cliente', label: '🗑 Eliminar Cliente', desc: 'Papelera en tabla clientes' },
+  { key: 'btn-del-articulo', label: '🗑 Eliminar Artículo', desc: 'Papelera en tabla artículos' },
+  { key: 'btn-compartir-pedido', label: '📤 Compartir/Imprimir Pedido', desc: 'Botón compartir en detalle' },
+  { key: 'btn-registro', label: '🔐 Registro nuevos usuarios', desc: 'Enlace registro en login' },
+];
+
+function renderButtonControl() {
+  const hidden = getHiddenButtons();
+  const el = document.getElementById('buttonControlList');
+  if (!el) return;
+  el.innerHTML = BUTTON_DEFS.map(b => `
+    <div class="btn-ctrl-item">
+      <div>
+        <div class="btn-ctrl-label">${b.label}</div>
+        <div class="btn-ctrl-desc">${b.desc}</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" ${!hidden.includes(b.key) ? 'checked' : ''} onchange="toggleButtonVisibility('${b.key}')"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  `).join('');
+}
+
+// ── INIT ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadTheme();
+  initDefaultData();
+  const saved = DB.get('session');
+  if (saved) {
+    const users = DB.arr('users');
+    const u = users.find(x => x.id === saved.id);
+    if (u && !u.cancelado) { loginAs(u); return; }
+  }
+  showScreen('loginScreen');
+});
+
+function initDefaultData() {
+  if (!DB.get('initialized')) {
+    DB.set('users', [{
+      id: uid(), username: 'admin', password: 'admin123',
+      nombre: 'Administrador', email: 'admin@ventaspro.com',
+      role: 'admin', creado: today()
+    }, {
+      id: uid(), username: 'comercial1', password: 'demo123',
+      nombre: 'Ana García', email: 'ana@ventaspro.com',
+      role: 'comercial', creado: today()
+    }]);
+    DB.set('clientes', [
+      { id: uid(), codigo: 'C001', nombre: 'Distribuciones Martínez S.L.', cif: 'B12345678', tel: '91 234 56 78', dir: 'Calle Mayor 15, 28001 Madrid', ciudad: 'Madrid', cp: '28001', email: 'martinez@email.com', notas: '' },
+      { id: uid(), codigo: 'C002', nombre: 'Almacenes García', cif: 'B87654321', tel: '93 456 78 90', dir: 'Av. Diagonal 250, 08013 Barcelona', ciudad: 'Barcelona', cp: '08013', email: 'garcia@email.com', notas: '' },
+      { id: uid(), codigo: 'C003', nombre: 'Supermercados López', cif: 'B11223344', tel: '96 789 01 23', dir: 'Gran Vía 50, 46001 Valencia', ciudad: 'Valencia', cp: '46001', email: 'lopez@email.com', notas: '' },
+    ]);
+    DB.set('articulos', [
+      { id: uid(), codigo: 'ART001', nombre: 'Aceite de Oliva 1L', categoria: 'Alimentación', unidad: 'ud', precio: 4.99, stock: 250, desc: 'Aceite de oliva virgen extra' },
+      { id: uid(), codigo: 'ART002', nombre: 'Harina de Trigo 1kg', categoria: 'Alimentación', unidad: 'kg', precio: 1.20, stock: 5, desc: 'Harina de trigo especial' },
+      { id: uid(), codigo: 'ART003', nombre: 'Vino Tinto Reserva', categoria: 'Bebidas', unidad: 'ud', precio: 12.50, stock: -3, desc: 'Vino tinto reserva D.O. Rioja' },
+      { id: uid(), codigo: 'ART004', nombre: 'Agua Mineral 6x1.5L', categoria: 'Bebidas', unidad: 'caja', precio: 3.80, stock: 120, desc: 'Pack agua mineral natural' },
+      { id: uid(), codigo: 'ART005', nombre: 'Jabón de Manos 500ml', categoria: 'Limpieza', unidad: 'ud', precio: 2.30, stock: 0, desc: 'Jabón antibacterial' },
+    ]);
+    DB.set('pedidos', []);
+    DB.set('initialized', true);
+  }
+}
+
+// ── AUTH ─────────────────────────────────────────────────
+function doLogin() {
+  const username = val('loginUser').trim();
+  const password = val('loginPass').trim();
+  const users = DB.arr('users');
+  const u = users.find(x => x.username === username && x.password === password);
+  if (!u) { showError('loginError', 'Usuario o contraseña incorrectos'); return; }
+  if (u.cancelado) { showError('loginError', '⛔ Esta cuenta ha sido desactivada por el administrador'); return; }
+  hideError('loginError');
+  loginAs(u);
+}
+
+function loginAs(u) {
+  currentUser = u;
+  DB.set('session', { id: u.id });
+  setupUI();
+  showAppSection('dashboard');
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('registerScreen').classList.remove('active');
+  applyHiddenButtons();
+}
+
+function doRegister() {
+  const nombre   = val('regNombre').trim();
+  const username = val('regUser').trim().toLowerCase();
+  const email    = val('regEmail').trim();
+  const pass     = val('regPass');
+  const pass2    = val('regPass2');
+
+  if (!nombre || !username || !pass) { showError('regError', 'Nombre, usuario y contraseña son obligatorios'); return; }
+  if (pass !== pass2) { showError('regError', 'Las contraseñas no coinciden'); return; }
+  if (pass.length < 6) { showError('regError', 'La contraseña debe tener al menos 6 caracteres'); return; }
+
+  const users = DB.arr('users');
+  if (users.find(u => u.username === username)) { showError('regError', 'Ese nombre de usuario ya existe'); return; }
+
+  const nu = { id: uid(), username, password: pass, nombre, email, role: 'comercial', creado: today() };
+  users.push(nu);
+  DB.set('users', users);
+  hideError('regError');
+  toast('✅ Cuenta creada. Bienvenido/a, ' + nombre + '!');
+  loginAs(nu);
+}
+
+function doLogout() {
+  DB.set('session', null);
+  currentUser = null;
+  document.getElementById('mainApp').style.display = 'none';
+  showScreen('loginScreen');
+  document.getElementById('userMenu').style.display = 'none';
+}
+
+// ── UI SETUP ─────────────────────────────────────────────
+function setupUI() {
+  const initials = currentUser.nombre.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  setTxt('topAvatar', initials);
+  setTxt('topUserName', currentUser.nombre.split(' ')[0]);
+  setTxt('sideAvatar', initials);
+  setTxt('sideUserName', currentUser.nombre);
+  setTxt('sideUserRole', currentUser.role === 'admin' ? '🔑 Administrador' : '👤 Comercial');
+  document.getElementById('profileAvatarBig').textContent = initials;
+
+  const adminItems = document.querySelectorAll('.admin-only');
+  adminItems.forEach(el => el.style.display = currentUser.role === 'admin' ? 'flex' : 'none');
+
+  setVal('pedComercial', currentUser.nombre);
+  setVal('pedFecha', today());
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').style.display =
+    document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').style.display = 'none';
+}
+function toggleUserMenu() {
+  const m = document.getElementById('userMenu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.topbar-right')) {
+    const m = document.getElementById('userMenu');
+    if (m) m.style.display = 'none';
+  }
+});
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showSection(name) {
+  showAppSection(name);
+  closeSidebar();
+  closeAllModals();
+}
+
+function showAppSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + name);
+  if (sec) sec.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const nb = document.querySelector(`[data-section="${name}"]`);
+  if (nb) nb.classList.add('active');
+
+  const titles = {
+    dashboard: 'Dashboard', nuevoPedido: 'Nuevo Pedido',
+    pedidos: 'Pedidos', clientes: 'Clientes',
+    articulos: 'Artículos', usuarios: 'Usuarios', perfil: 'Mi Perfil',
+    adminPanel: 'Panel Admin'
+  };
+  setTxt('pageTitle', titles[name] || name);
+
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'pedidos') renderPedidos();
+  if (name === 'clientes') renderClientes();
+  if (name === 'articulos') renderArticulos();
+  if (name === 'usuarios') renderUsuarios();
+  if (name === 'perfil') loadPerfil();
+  if (name === 'nuevoPedido') initNuevoPedido();
+  if (name === 'adminPanel') renderAdminPanel();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  const peds = DB.arr('pedidos');
+  const arts = DB.arr('articulos');
+  const clis = DB.arr('clientes');
+
+  setTxt('dashDate', new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+
+  const total = peds.length;
+  const pendientes = peds.filter(p => p.estado === 'pendiente').length;
+  const enviados   = peds.filter(p => p.estado === 'enviado').length;
+  const ingresos   = peds.filter(p => p.estado === 'entregado').reduce((s, p) => s + (p.total || 0), 0);
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-label">Total pedidos</div><div class="stat-value" style="color:var(--accent2)">${total}</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">Pendientes</div><div class="stat-value" style="color:var(--warn)">${pendientes}</div></div>
+    <div class="stat-card"><div class="stat-icon">🚚</div><div class="stat-label">Enviados</div><div class="stat-value" style="color:var(--accent)">${enviados}</div></div>
+    <div class="stat-card"><div class="stat-icon">💶</div><div class="stat-label">Facturado</div><div class="stat-value" style="color:var(--success)">${fmtMoney(ingresos)}</div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Clientes</div><div class="stat-value">${clis.length}</div></div>
+    <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-label">Artículos</div><div class="stat-value">${arts.length}</div></div>
+  `;
+
+  const last = [...peds].reverse().slice(0, 6);
+  document.getElementById('dashPedidos').innerHTML = last.length
+    ? last.map(p => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
+        <div>
+          <div style="font-weight:700">${p.clienteNombre || '—'}</div>
+          <div style="color:var(--muted);font-size:0.72rem">${fmtDate(p.fecha)} · ${p.comercial}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);color:var(--accent2)">${fmtMoney(p.total)}</div>
+          ${badgeEstado(p.estado)}
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state"><div class="icon">📋</div><p>Sin pedidos aún</p></div>';
+
+  const critico = arts.filter(a => parseInt(a.stock) <= 5);
+  document.getElementById('dashStock').innerHTML = critico.length
+    ? critico.map(a => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
+        <div><div style="font-weight:700">${a.nombre}</div><div style="color:var(--muted);font-size:0.72rem">${a.codigo}</div></div>
+        <div style="${parseInt(a.stock) < 0 ? 'color:var(--danger);font-weight:700' : parseInt(a.stock) === 0 ? 'color:var(--warn)' : 'color:var(--success)'}; font-family:var(--mono)">${a.stock} ${a.unidad}</div>
+      </div>`).join('')
+    : '<div class="empty-state"><div class="icon">✅</div><p>Stock en buen estado</p></div>';
+}
+
+// ── NUEVO PEDIDO ─────────────────────────────────────────
+function initNuevoPedido() {
+  if (!editingPedidoId) {
+    pedidoLineas = [];
+    pedidoClienteId = null;
+    setVal('pedNumCliente', '');
+    setVal('pedDireccion', '');
+    setVal('pedNotas', '');
+    setVal('pedFecha', today());
+    setVal('pedFechaEntrega', '');
+    setVal('pedEstado', 'pendiente');
+    setVal('pedComercial', currentUser.nombre);
+    document.getElementById('clienteInfoBox').style.display = 'none';
+  }
+  setVal('artSearch', '');
+  renderPedLineas();
+  renderArtPicker();
+  // Update header
+  setTxt('pageTitle', editingPedidoId ? 'Modificar Pedido' : 'Nuevo Pedido');
+  const saveBtn = document.getElementById('pedSaveBtn');
+  if (saveBtn) saveBtn.textContent = editingPedidoId ? '💾 Actualizar pedido' : '💾 Guardar pedido';
+}
+
+function editPedido(id) {
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  if (!p) return;
+  editingPedidoId = id;
+  pedidoLineas = [...p.lineas];
+  pedidoClienteId = p.clienteId;
+  closeAllModals();
+  showSection('nuevoPedido');
+
+  // Fill form after DOM renders
+  setTimeout(() => {
+    setVal('pedNumCliente', p.clienteCodigo);
+    setVal('pedDireccion', p.direccion || '');
+    setVal('pedNotas', p.notas || '');
+    setVal('pedFecha', p.fecha);
+    setVal('pedFechaEntrega', p.fechaEntrega || '');
+    setVal('pedEstado', p.estado);
+    setVal('pedComercial', p.comercial);
+
+    const cli = DB.arr('clientes').find(c => c.id === p.clienteId);
+    if (cli) {
+      setTxt('ciNombre', cli.nombre);
+      setTxt('ciDireccion', cli.dir || '—');
+      setTxt('ciTelefono', cli.tel ? '📞 ' + cli.tel : '');
+      document.getElementById('clienteInfoBox').style.display = 'block';
+    }
+    renderPedLineas();
+    renderArtPicker();
+  }, 50);
+}
+
+function buscarClientePorCodigo() {
+  const q = val('pedNumCliente').trim().toLowerCase();
+  if (!q) { document.getElementById('clienteInfoBox').style.display = 'none'; pedidoClienteId = null; return; }
+  const cli = DB.arr('clientes').find(c => c.codigo.toLowerCase() === q || c.nombre.toLowerCase().includes(q));
+  if (cli) selectCliente(cli);
+  else document.getElementById('clienteInfoBox').style.display = 'none';
+}
+
+function selectCliente(cli) {
+  pedidoClienteId = cli.id;
+  setVal('pedNumCliente', cli.codigo);
+  setVal('pedDireccion', cli.dir || '');
+  setTxt('ciNombre', cli.nombre);
+  setTxt('ciDireccion', cli.dir || '—');
+  setTxt('ciTelefono', cli.tel ? '📞 ' + cli.tel : '');
+  document.getElementById('clienteInfoBox').style.display = 'block';
+  closeAllModals();
+}
+
+function openClienteSelector() {
+  renderClienteSelector();
+  openModal('clienteSelectorModal');
+}
+function renderClienteSelector() {
+  const q = val('cliSelectorSearch').toLowerCase();
+  const list = DB.arr('clientes').filter(c =>
+    c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q) || (c.ciudad||'').toLowerCase().includes(q)
+  );
+  document.getElementById('cliSelectorList').innerHTML = list.length
+    ? list.map(c => `
+        <div class="cli-sel-item" onclick="selectCliente(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+          <div><div class="cli-sel-name">${c.nombre}</div><div class="cli-sel-code">${c.ciudad || ''}</div></div>
+          <span class="badge badge-proceso">${c.codigo}</span>
+        </div>`).join('')
+    : '<div class="empty-state"><p>Sin resultados</p></div>';
+}
+
+function filterArtPicker() { renderArtPicker(); }
+
+function renderArtPicker() {
+  const q = val('artSearch').toLowerCase();
+  const arts = DB.arr('articulos').filter(a =>
+    !q || a.codigo.toLowerCase().includes(q) || a.nombre.toLowerCase().includes(q) || (a.categoria||'').toLowerCase().includes(q)
+  );
+  document.getElementById('artPicker').innerHTML = arts.length
+    ? arts.map(a => {
+        const s = parseInt(a.stock || 0);
+        const sc = s < 0 ? 'stock-neg' : s === 0 ? 'stock-low' : s <= 5 ? 'stock-low' : 'stock-ok';
+        const sl = s < 0 ? '⚠️ ' + s : s === 0 ? 'Sin stock' : s + ' ' + a.unidad;
+        return `<div class="art-card" onclick="addLineaPedido('${a.id}')">
+          <div class="art-card-code">${a.codigo}</div>
+          <div class="art-card-name">${a.nombre}</div>
+          <div class="art-card-price">${fmtMoney(a.precio)}</div>
+          <div class="art-card-stock ${sc}">${sl}</div>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--muted);font-size:0.8rem;padding:1rem">Sin artículos</div>';
+}
+
+function addLineaPedido(artId) {
+  const art = DB.arr('articulos').find(a => a.id === artId);
+  if (!art) return;
+  const existing = pedidoLineas.find(l => l.artId === artId);
+  if (existing) { existing.qty += 1; }
+  else { pedidoLineas.push({ artId, codigo: art.codigo, nombre: art.nombre, precio: art.precio, unidad: art.unidad, qty: 1 }); }
+  renderPedLineas();
+}
+
+function renderPedLineas() {
+  const el = document.getElementById('pedLineas');
+  if (!pedidoLineas.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:1rem 0;text-align:center">Añade artículos haciendo clic en las tarjetas →</div>';
+    setTxt('pedTotal', '0,00 €');
+    return;
+  }
+  el.innerHTML = pedidoLineas.map((l, i) => `
+    <div class="ped-linea">
+      <div class="ped-linea-name">${l.nombre}<br><span style="font-size:0.7rem;color:var(--muted)">${l.codigo}</span></div>
+      <div class="ped-linea-qty">
+        <button class="qty-btn" onclick="changeQty(${i}, -1)">−</button>
+        <input class="qty-input" type="number" value="${l.qty}" min="1" onchange="setQty(${i}, this.value)"/>
+        <button class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        <span style="color:var(--muted);font-size:0.7rem">${l.unidad}</span>
+      </div>
+      <div class="ped-linea-price">${fmtMoney(l.precio * l.qty)}</div>
+      <button class="ped-linea-del" onclick="removeLinea(${i})">✕</button>
+    </div>`).join('');
+  const total = pedidoLineas.reduce((s, l) => s + l.precio * l.qty, 0);
+  setTxt('pedTotal', fmtMoney(total));
+}
+
+function changeQty(i, delta) {
+  pedidoLineas[i].qty = Math.max(1, pedidoLineas[i].qty + delta);
+  renderPedLineas();
+}
+function setQty(i, v) {
+  pedidoLineas[i].qty = Math.max(1, parseInt(v) || 1);
+  renderPedLineas();
+}
+function removeLinea(i) { pedidoLineas.splice(i, 1); renderPedLineas(); }
+function clearPedido() { if (confirm('¿Limpiar el pedido?')) { editingPedidoId = null; initNuevoPedido(); } }
+
+function savePedido() {
+  if (!pedidoClienteId) { toast('⚠️ Selecciona un cliente', 'warn'); return; }
+  if (!pedidoLineas.length) { toast('⚠️ Añade al menos un artículo', 'warn'); return; }
+
+  const cli = DB.arr('clientes').find(c => c.id === pedidoClienteId);
+  const peds = DB.arr('pedidos');
+  const total = pedidoLineas.reduce((s, l) => s + l.precio * l.qty, 0);
+
+  if (editingPedidoId) {
+    // UPDATE existing
+    const idx = peds.findIndex(p => p.id === editingPedidoId);
+    if (idx >= 0) {
+      peds[idx] = {
+        ...peds[idx],
+        clienteId: pedidoClienteId,
+        clienteNombre: cli?.nombre || '—',
+        clienteCodigo: cli?.codigo || '—',
+        comercial: val('pedComercial'),
+        fecha: val('pedFecha') || today(),
+        fechaEntrega: val('pedFechaEntrega') || '',
+        estado: val('pedEstado'),
+        direccion: val('pedDireccion'),
+        notas: val('pedNotas'),
+        lineas: [...pedidoLineas],
+        total,
+        modificado: new Date().toISOString(),
+      };
+      DB.set('pedidos', peds);
+      toast('✅ Pedido ' + peds[idx].numPedido + ' actualizado');
+    }
+    editingPedidoId = null;
+  } else {
+    const ped = {
+      id: uid(),
+      numPedido: 'PED-' + String(peds.length + 1).padStart(4, '0'),
+      clienteId: pedidoClienteId,
+      clienteNombre: cli?.nombre || '—',
+      clienteCodigo: cli?.codigo || '—',
+      comercial: val('pedComercial'),
+      comercialId: currentUser.id,
+      fecha: val('pedFecha') || today(),
+      fechaEntrega: val('pedFechaEntrega') || '',
+      estado: val('pedEstado'),
+      direccion: val('pedDireccion'),
+      notas: val('pedNotas'),
+      lineas: [...pedidoLineas],
+      total,
+      creado: new Date().toISOString(),
+    };
+    peds.push(ped);
+    DB.set('pedidos', peds);
+    toast('✅ Pedido ' + ped.numPedido + ' guardado');
+  }
+  showSection('pedidos');
+}
+
+// ── PEDIDOS ──────────────────────────────────────────────
+function setPedFilter(v) {
+  currentPedFilter = v;
+  document.querySelectorAll('.chip-filter').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === v);
+  });
+  renderPedidos();
+}
+
+function renderPedidos() {
+  const q = val('pedSearch').toLowerCase();
+  let peds = DB.arr('pedidos');
+
+  if (currentUser.role !== 'admin') peds = peds.filter(p => p.comercialId === currentUser.id);
+  if (currentPedFilter) peds = peds.filter(p => p.estado === currentPedFilter);
+  if (q) peds = peds.filter(p =>
+    p.clienteNombre.toLowerCase().includes(q) ||
+    p.comercial.toLowerCase().includes(q) ||
+    p.numPedido.toLowerCase().includes(q) ||
+    p.clienteCodigo.toLowerCase().includes(q)
+  );
+
+  peds = [...peds].reverse();
+  const el = document.getElementById('pedidosTable');
+  if (!peds.length) { el.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>Sin pedidos</p></div>'; return; }
+
+  el.innerHTML = `<table class="data-table">
+    <thead><tr>
+      <th>Nº Pedido</th><th>Cliente</th><th>Comercial</th>
+      <th>Fecha</th><th>Entrega</th><th>Total</th><th>Estado</th><th>Acciones</th>
+    </tr></thead>
+    <tbody>
+    ${peds.map(p => `<tr>
+      <td><span style="font-family:var(--mono);font-size:0.75rem">${p.numPedido}</span></td>
+      <td><div style="font-weight:700">${p.clienteNombre}</div><div style="color:var(--muted);font-size:0.72rem">${p.clienteCodigo}</div></td>
+      <td>${p.comercial}</td>
+      <td style="font-family:var(--mono);font-size:0.75rem">${fmtDate(p.fecha)}</td>
+      <td style="font-family:var(--mono);font-size:0.75rem">${p.fechaEntrega ? fmtDate(p.fechaEntrega) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td style="font-family:var(--mono);font-weight:700;color:var(--accent2)">${fmtMoney(p.total)}</td>
+      <td>
+        <select onchange="cambiarEstadoPed('${p.id}', this.value)" style="background:var(--card);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:0.72rem;padding:0.25rem 0.4rem;border-radius:6px;outline:none">
+          ${['pendiente','proceso','enviado','entregado','cancelado'].map(e =>
+            `<option value="${e}" ${p.estado===e?'selected':''}>${{pendiente:'⏳ Pendiente',proceso:'🔄 Proceso',enviado:'🚚 Enviado',entregado:'✅ Entregado',cancelado:'❌ Cancelado'}[e]}</option>`
+          ).join('')}
+        </select>
+      </td>
+      <td><div class="actions-cell">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="viewPedido('${p.id}')" title="Ver">👁</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="editPedido('${p.id}')" title="Modificar" style="color:var(--accent2)">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deletePedido('${p.id}')" title="Eliminar" data-btnkey="btn-del-pedido">🗑</button>
+      </div></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+
+  applyHiddenButtons();
+}
+
+function cambiarEstadoPed(id, estado) {
+  const peds = DB.arr('pedidos').map(p => p.id === id ? { ...p, estado } : p);
+  DB.set('pedidos', peds);
+  toast('Estado actualizado');
+  renderDashboard();
+}
+
+function deletePedido(id) {
+  if (!confirm('¿Eliminar este pedido?')) return;
+  DB.set('pedidos', DB.arr('pedidos').filter(p => p.id !== id));
+  renderPedidos(); renderDashboard();
+  toast('🗑 Pedido eliminado');
+}
+
+function viewPedido(id) {
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('viewPedidoContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1rem;font-size:0.82rem">
+      <div><span style="color:var(--muted)">Nº Pedido:</span> <strong style="font-family:var(--mono)">${p.numPedido}</strong></div>
+      <div><span style="color:var(--muted)">Estado:</span> ${badgeEstado(p.estado)}</div>
+      <div><span style="color:var(--muted)">Cliente:</span> <strong>${p.clienteNombre}</strong></div>
+      <div><span style="color:var(--muted)">Código:</span> <span style="font-family:var(--mono)">${p.clienteCodigo}</span></div>
+      <div><span style="color:var(--muted)">Comercial:</span> ${p.comercial}</div>
+      <div><span style="color:var(--muted)">Fecha:</span> ${fmtDate(p.fecha)}</div>
+      <div><span style="color:var(--muted)">Entrega:</span> ${p.fechaEntrega ? fmtDate(p.fechaEntrega) : '—'}</div>
+      <div><span style="color:var(--muted)">Dirección:</span> ${p.direccion || '—'}</div>
+    </div>
+    <div style="font-weight:700;margin-bottom:0.5rem;color:var(--accent2);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em">LÍNEAS DEL PEDIDO</div>
+    <table class="data-table" style="margin-bottom:0.75rem">
+      <thead><tr><th>Código</th><th>Artículo</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead>
+      <tbody>
+      ${p.lineas.map(l => `<tr>
+        <td style="font-family:var(--mono)">${l.codigo}</td>
+        <td>${l.nombre}</td>
+        <td style="font-family:var(--mono)">${l.qty} ${l.unidad}</td>
+        <td style="font-family:var(--mono)">${fmtMoney(l.precio)}</td>
+        <td style="font-family:var(--mono);font-weight:700;color:var(--accent2)">${fmtMoney(l.precio * l.qty)}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="text-align:right;font-family:var(--mono);font-size:1.15rem;font-weight:700;color:var(--accent)">TOTAL: ${fmtMoney(p.total)}</div>
+    ${p.notas ? `<div style="margin-top:0.75rem;background:var(--card);border-radius:8px;padding:0.65rem;font-size:0.8rem;color:var(--muted)">📝 ${p.notas}</div>` : ''}
+    ${p.modificado ? `<div style="margin-top:0.5rem;font-size:0.7rem;color:var(--muted)">Última modificación: ${new Date(p.modificado).toLocaleString('es-ES')}</div>` : ''}
+  `;
+  // Store current pedido id for share/print
+  document.getElementById('viewPedidoModal').dataset.pedidoId = id;
+  openModal('viewPedidoModal');
+}
+
+// ── COMPARTIR / IMPRIMIR PEDIDO ──────────────────────────
+function compartirPedido() {
+  const id = document.getElementById('viewPedidoModal').dataset.pedidoId;
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  if (!p) return;
+  openModal('shareModal');
+  document.getElementById('shareModal').dataset.pedidoId = id;
+}
+
+function generarTextoPedido(id) {
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  if (!p) return '';
+  const lineas = p.lineas.map(l => `  • ${l.codigo} – ${l.nombre} × ${l.qty} ${l.unidad} = ${fmtMoney(l.precio * l.qty)}`).join('\n');
+  return `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🛒 VENTASPRO — PEDIDO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Nº Pedido: ${p.numPedido}
+Cliente:   ${p.clienteNombre} (${p.clienteCodigo})
+Comercial: ${p.comercial}
+Fecha:     ${fmtDate(p.fecha)}
+Entrega:   ${p.fechaEntrega ? fmtDate(p.fechaEntrega) : '—'}
+Estado:    ${p.estado.toUpperCase()}
+Dirección: ${p.direccion || '—'}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ARTÍCULOS:
+${lineas}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TOTAL: ${fmtMoney(p.total)}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${p.notas ? 'Notas: ' + p.notas : ''}`;
+}
+
+function copiarPedido() {
+  const id = document.getElementById('shareModal').dataset.pedidoId;
+  const texto = generarTextoPedido(id);
+  navigator.clipboard.writeText(texto).then(() => toast('📋 Copiado al portapapeles'));
+}
+
+function compartirWhatsApp() {
+  const id = document.getElementById('shareModal').dataset.pedidoId;
+  const texto = generarTextoPedido(id);
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+function compartirEmail() {
+  const id = document.getElementById('shareModal').dataset.pedidoId;
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  const texto = generarTextoPedido(id);
+  window.open(`mailto:?subject=Pedido ${p?.numPedido || ''}&body=${encodeURIComponent(texto)}`, '_blank');
+}
+
+function imprimirPedido() {
+  const id = document.getElementById('shareModal').dataset.pedidoId || document.getElementById('viewPedidoModal').dataset.pedidoId;
+  const p = DB.arr('pedidos').find(x => x.id === id);
+  if (!p) return;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head>
+    <meta charset="UTF-8"/>
+    <title>Pedido ${p.numPedido}</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 2cm; color: #111; font-size: 12pt; }
+      h1 { font-size: 20pt; margin-bottom: 0.5rem; }
+      .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 1rem 0; font-size: 11pt; }
+      .meta span { color: #666; }
+      table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+      th { background: #f0f0f0; padding: 0.5rem; text-align: left; font-size: 10pt; border-bottom: 2px solid #ccc; }
+      td { padding: 0.5rem; border-bottom: 1px solid #eee; font-size: 11pt; }
+      .total { text-align: right; font-size: 16pt; font-weight: bold; margin-top: 1rem; }
+      .badge { background: #e8f5e9; color: #2e7d32; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 10pt; }
+      .footer { margin-top: 2rem; font-size: 9pt; color: #999; border-top: 1px solid #eee; padding-top: 0.5rem; }
+      @media print { button { display: none; } }
+    </style>
+  </head><body>
+    <h1>🛒 VentasPro — ${p.numPedido}</h1>
+    <div class="meta">
+      <div><span>Cliente:</span> <strong>${p.clienteNombre}</strong></div>
+      <div><span>Código:</span> ${p.clienteCodigo}</div>
+      <div><span>Comercial:</span> ${p.comercial}</div>
+      <div><span>Fecha pedido:</span> ${fmtDate(p.fecha)}</div>
+      <div><span>Fecha entrega:</span> ${p.fechaEntrega ? fmtDate(p.fechaEntrega) : '—'}</div>
+      <div><span>Estado:</span> <span class="badge">${p.estado.toUpperCase()}</span></div>
+      <div style="grid-column:1/-1"><span>Dirección:</span> ${p.direccion || '—'}</div>
+    </div>
+    <table>
+      <thead><tr><th>Código</th><th>Artículo</th><th>Cantidad</th><th>Precio ud.</th><th>Total línea</th></tr></thead>
+      <tbody>
+        ${p.lineas.map(l => `<tr>
+          <td>${l.codigo}</td><td>${l.nombre}</td>
+          <td>${l.qty} ${l.unidad}</td>
+          <td>${fmtMoney(l.precio)}</td>
+          <td><strong>${fmtMoney(l.precio * l.qty)}</strong></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="total">TOTAL: ${fmtMoney(p.total)}</div>
+    ${p.notas ? `<div style="margin-top:1rem;background:#f9f9f9;padding:0.75rem;border-radius:6px;font-size:11pt"><em>📝 ${p.notas}</em></div>` : ''}
+    <div class="footer">VentasPro v2.1 · Generado el ${new Date().toLocaleString('es-ES')}</div>
+    <br><button onclick="window.print()" style="padding:0.5rem 1.5rem;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-size:12pt;cursor:pointer">🖨️ Imprimir</button>
+  </body></html>`);
+  win.document.close();
+}
+
+// ── CLIENTES ─────────────────────────────────────────────
+function renderClientes() {
+  const q = val('cliSearch').toLowerCase();
+  const clis = DB.arr('clientes').filter(c =>
+    !q || c.codigo.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q) ||
+    (c.ciudad||'').toLowerCase().includes(q) || (c.cif||'').toLowerCase().includes(q)
+  );
+  const el = document.getElementById('clientesTable');
+  if (!clis.length) { el.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Sin clientes</p></div>'; return; }
+  el.innerHTML = `<table class="data-table">
+    <thead><tr><th>Código</th><th>Nombre</th><th>CIF/NIF</th><th>Ciudad</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${clis.map(c => `<tr>
+      <td><span class="badge badge-proceso">${c.codigo}</span></td>
+      <td><div style="font-weight:700">${c.nombre}</div>${c.dir ? `<div style="color:var(--muted);font-size:0.72rem">${c.dir}</div>` : ''}</td>
+      <td style="font-family:var(--mono);font-size:0.75rem">${c.cif||'—'}</td>
+      <td>${c.ciudad||'—'}</td>
+      <td>${c.tel||'—'}</td>
+      <td style="font-size:0.78rem">${c.email||'—'}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="openClienteModal('${c.id}')" title="Editar">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="deleteCliente('${c.id}')" title="Eliminar" data-btnkey="btn-del-cliente">🗑</button>
+      </div></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+  applyHiddenButtons();
+}
+
+function openClienteModal(id) {
+  editingId.cliente = id || null;
+  setTxt('cliModalTitle', id ? 'Editar Cliente' : 'Nuevo Cliente');
+  hideError('cliError');
+  if (id) {
+    const c = DB.arr('clientes').find(x => x.id === id);
+    setVal('cliCodigo', c.codigo); setVal('cliNombre', c.nombre); setVal('cliCif', c.cif||'');
+    setVal('cliTel', c.tel||''); setVal('cliDir', c.dir||''); setVal('cliCiudad', c.ciudad||'');
+    setVal('cliCp', c.cp||''); setVal('cliEmail', c.email||''); setVal('cliNotas', c.notas||'');
+  } else {
+    ['cliCodigo','cliNombre','cliCif','cliTel','cliDir','cliCiudad','cliCp','cliEmail','cliNotas'].forEach(id => setVal(id, ''));
+  }
+  openModal('clienteModal');
+}
+
+function saveCliente() {
+  const codigo = val('cliCodigo').trim().toUpperCase();
+  const nombre = val('cliNombre').trim();
+  if (!codigo || !nombre) { showError('cliError', 'Código y nombre son obligatorios'); return; }
+  const clis = DB.arr('clientes');
+  const dup = clis.find(c => c.codigo === codigo && c.id !== editingId.cliente);
+  if (dup) { showError('cliError', 'Ese código de cliente ya existe'); return; }
+  const cli = {
+    id: editingId.cliente || uid(), codigo, nombre,
+    cif: val('cliCif'), tel: val('cliTel'), dir: val('cliDir'),
+    ciudad: val('cliCiudad'), cp: val('cliCp'), email: val('cliEmail'), notas: val('cliNotas'),
+  };
+  if (editingId.cliente) DB.set('clientes', clis.map(c => c.id === editingId.cliente ? cli : c));
+  else { clis.push(cli); DB.set('clientes', clis); }
+  closeAllModals(); renderClientes();
+  toast(editingId.cliente ? '✅ Cliente actualizado' : '✅ Cliente añadido');
+}
+
+function deleteCliente(id) {
+  if (!confirm('¿Eliminar este cliente?')) return;
+  DB.set('clientes', DB.arr('clientes').filter(c => c.id !== id));
+  renderClientes(); toast('🗑 Cliente eliminado');
+}
+
+// ── ARTÍCULOS ────────────────────────────────────────────
+function renderArticulos() {
+  const q = val('artTabSearch').toLowerCase();
+  const arts = DB.arr('articulos').filter(a =>
+    !q || a.codigo.toLowerCase().includes(q) || a.nombre.toLowerCase().includes(q) || (a.categoria||'').toLowerCase().includes(q)
+  );
+  const el = document.getElementById('articulosTable');
+  if (!arts.length) { el.innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>Sin artículos</p></div>'; return; }
+  el.innerHTML = `<table class="data-table">
+    <thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Unidad</th><th>Stock</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${arts.map(a => {
+      const s = parseInt(a.stock || 0);
+      const sc = s < 0 ? 'color:var(--danger);font-weight:700' : s === 0 ? 'color:var(--warn)' : s <= 5 ? 'color:var(--warn)' : 'color:var(--success)';
+      return `<tr>
+        <td><span class="badge badge-enviado">${a.codigo}</span></td>
+        <td><div style="font-weight:700">${a.nombre}</div>${a.desc ? `<div style="color:var(--muted);font-size:0.72rem">${a.desc}</div>` : ''}</td>
+        <td>${a.categoria||'—'}</td>
+        <td style="font-family:var(--mono);font-weight:700;color:var(--accent2)">${fmtMoney(a.precio)}</td>
+        <td>${a.unidad}</td>
+        <td style="font-family:var(--mono);${sc}">${s < 0 ? '⚠️ ' : ''}${a.stock} ${a.unidad}</td>
+        <td><div class="actions-cell">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="openArticuloModal('${a.id}')" title="Editar">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteArticulo('${a.id}')" title="Eliminar" data-btnkey="btn-del-articulo">🗑</button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+  applyHiddenButtons();
+}
+
+function openArticuloModal(id) {
+  editingId.articulo = id || null;
+  setTxt('artModalTitle', id ? 'Editar Artículo' : 'Nuevo Artículo');
+  hideError('artError');
+  if (id) {
+    const a = DB.arr('articulos').find(x => x.id === id);
+    setVal('artCodigo', a.codigo); setVal('artNombre', a.nombre); setVal('artCategoria', a.categoria||'');
+    setVal('artUnidad', a.unidad||'ud'); setVal('artPrecio', a.precio); setVal('artStock', a.stock); setVal('artDesc', a.desc||'');
+  } else {
+    ['artCodigo','artNombre','artCategoria','artPrecio','artStock','artDesc'].forEach(id => setVal(id, ''));
+    setVal('artUnidad', 'ud');
+  }
+  openModal('articuloModal');
+}
+
+function saveArticulo() {
+  const codigo = val('artCodigo').trim().toUpperCase();
+  const nombre = val('artNombre').trim();
+  const precio = parseFloat(val('artPrecio'));
+  if (!codigo || !nombre || isNaN(precio)) { showError('artError', 'Código, nombre y precio son obligatorios'); return; }
+  const arts = DB.arr('articulos');
+  const dup = arts.find(a => a.codigo === codigo && a.id !== editingId.articulo);
+  if (dup) { showError('artError', 'Ese código ya existe'); return; }
+  const art = {
+    id: editingId.articulo || uid(), codigo, nombre, precio,
+    categoria: val('artCategoria'), unidad: val('artUnidad'),
+    stock: parseInt(val('artStock')) || 0, desc: val('artDesc'),
+  };
+  if (editingId.articulo) DB.set('articulos', arts.map(a => a.id === editingId.articulo ? art : a));
+  else { arts.push(art); DB.set('articulos', arts); }
+  closeAllModals(); renderArticulos();
+  toast(editingId.articulo ? '✅ Artículo actualizado' : '✅ Artículo añadido');
+}
+
+function deleteArticulo(id) {
+  if (!confirm('¿Eliminar este artículo?')) return;
+  DB.set('articulos', DB.arr('articulos').filter(a => a.id !== id));
+  renderArticulos(); toast('🗑 Artículo eliminado');
+}
+
+// ── USUARIOS (ADMIN) ─────────────────────────────────────
+function renderUsuarios() {
+  if (currentUser.role !== 'admin') return;
+  const users = DB.arr('users');
+  const el = document.getElementById('usuariosTable');
+  el.innerHTML = `<table class="data-table">
+    <thead><tr><th>Usuario</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${users.map(u => `<tr style="${u.cancelado ? 'opacity:0.5' : ''}">
+      <td><span style="font-family:var(--mono);font-size:0.8rem">${u.username}</span></td>
+      <td style="font-weight:700">${u.nombre}</td>
+      <td style="font-size:0.78rem">${u.email||'—'}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-enviado':'badge-proceso'}">${u.role}</span></td>
+      <td>${u.cancelado
+        ? '<span class="badge badge-cancelado">⛔ Cancelado</span>'
+        : '<span class="badge badge-entregado">✅ Activo</span>'}</td>
+      <td style="font-size:0.75rem;color:var(--muted)">${fmtDate(u.creado)}</td>
+      <td><div class="actions-cell">
+        ${u.id !== currentUser.id ? `
+          <button class="btn btn-ghost btn-sm" onclick="toggleRolUser('${u.id}')" title="Cambiar rol" style="font-size:0.7rem">
+            ${u.role==='admin'?'→ comercial':'→ admin'}
+          </button>
+          <button class="btn ${u.cancelado ? 'btn-success' : 'btn-ghost'} btn-sm btn-icon" onclick="toggleCancelarUser('${u.id}')" title="${u.cancelado ? 'Reactivar' : 'Cancelar'}">
+            ${u.cancelado ? '✅' : '⛔'}
+          </button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteUser('${u.id}')" title="Eliminar">🗑</button>
+        ` : '<span style="color:var(--muted);font-size:0.75rem">(tú)</span>'}
+      </div></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+function toggleRolUser(id) {
+  const users = DB.arr('users').map(u => u.id === id ? { ...u, role: u.role === 'admin' ? 'comercial' : 'admin' } : u);
+  DB.set('users', users); renderUsuarios(); toast('Rol actualizado');
+}
+
+function toggleCancelarUser(id) {
+  const users = DB.arr('users');
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  const action = u.cancelado ? 'reactivar' : 'cancelar';
+  if (!confirm(`¿Deseas ${action} el acceso de ${u.nombre}?`)) return;
+  DB.set('users', users.map(x => x.id === id ? { ...x, cancelado: !x.cancelado } : x));
+  renderUsuarios();
+  toast(u.cancelado ? `✅ Usuario ${u.nombre} reactivado` : `⛔ Usuario ${u.nombre} cancelado`);
+}
+
+function deleteUser(id) {
+  if (!confirm('¿Eliminar este usuario permanentemente?')) return;
+  DB.set('users', DB.arr('users').filter(u => u.id !== id));
+  renderUsuarios(); toast('🗑 Usuario eliminado');
+}
+
+// ── ADMIN PANEL ──────────────────────────────────────────
+function renderAdminPanel() {
+  if (currentUser.role !== 'admin') return;
+  // Theme selector
+  const currentTheme = DB.get('theme') || 'purple';
+  document.querySelectorAll('.theme-dot').forEach(d => {
+    d.classList.toggle('active', d.dataset.theme === currentTheme);
+  });
+  renderButtonControl();
+}
+
+// ── PERFIL ───────────────────────────────────────────────
+function loadPerfil() {
+  setVal('profNombre', currentUser.nombre);
+  setVal('profEmail', currentUser.email || '');
+  setVal('profPassActual', ''); setVal('profPassNueva', ''); setVal('profPassConf', '');
+  hideError('profMsg');
+}
+function savePerfil() {
+  const nombre = val('profNombre').trim();
+  if (!nombre) { showError('profMsg', 'El nombre no puede estar vacío'); return; }
+
+  const passActual = val('profPassActual');
+  const passNueva  = val('profPassNueva');
+  const passConf   = val('profPassConf');
+
+  if (passNueva || passActual) {
+    if (passActual !== currentUser.password) { showError('profMsg', 'La contraseña actual es incorrecta'); return; }
+    if (passNueva.length < 6) { showError('profMsg', 'La nueva contraseña debe tener al menos 6 caracteres'); return; }
+    if (passNueva !== passConf) { showError('profMsg', 'Las contraseñas no coinciden'); return; }
+  }
+
+  const users = DB.arr('users').map(u => {
+    if (u.id !== currentUser.id) return u;
+    const updated = { ...u, nombre, email: val('profEmail') };
+    if (passNueva) updated.password = passNueva;
+    return updated;
+  });
+  DB.set('users', users);
+  currentUser = users.find(u => u.id === currentUser.id);
+  setupUI();
+  hideError('profMsg');
+  toast('✅ Perfil actualizado');
+}
+
+// ── IMPORT EXCEL ─────────────────────────────────────────
+function importExcel(target) {
+  importTarget = target;
+  importData = null;
+  setTxt('importTitle', 'Importar ' + (target === 'clientes' ? 'Clientes' : 'Artículos') + ' desde Excel');
+  const info = target === 'clientes'
+    ? '📋 Columnas: <strong>codigo, nombre, cif, tel, dir, ciudad, cp, email, notas</strong>'
+    : '📋 Columnas: <strong>codigo, nombre, categoria, unidad, precio, stock, desc</strong>';
+  document.getElementById('importInfo').innerHTML = info;
+  document.getElementById('importPreview').innerHTML = '';
+  document.getElementById('importConfirmBtn').style.display = 'none';
+  setVal('importFile', '');
+  openModal('importModal');
+}
+
+function handleImport() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      let rows = [];
+      if (file.name.endsWith('.csv')) {
+        const text = new TextDecoder().decode(e.target.result);
+        const lines = text.trim().split('\n');
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/['"]/g,''));
+        rows = lines.slice(1).map(l => {
+          const vals = l.split(',').map(v => v.trim().replace(/['"]/g,''));
+          return Object.fromEntries(headers.map((h, i) => [h, vals[i] || '']));
+        });
+      } else {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        rows = rows.map(r => Object.fromEntries(Object.entries(r).map(([k,v]) => [k.toLowerCase().trim(), String(v).trim()])));
+      }
+      importData = rows;
+      const preview = rows.slice(0, 5);
+      const headers = Object.keys(preview[0] || {});
+      document.getElementById('importPreview').innerHTML = `
+        <div style="margin-top:0.75rem;font-size:0.78rem;color:var(--muted);margin-bottom:0.4rem">${rows.length} filas detectadas. Vista previa (primeras 5):</div>
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${preview.map(r=>`<tr>${headers.map(h=>`<td>${r[h]||''}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>`;
+      document.getElementById('importConfirmBtn').style.display = 'inline-flex';
+    } catch(err) {
+      document.getElementById('importPreview').innerHTML = '<div class="error-msg">Error al leer el archivo: ' + err.message + '</div>';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function confirmImport() {
+  if (!importData || !importTarget) return;
+  let imported = 0, errors = 0;
+  const existing = DB.arr(importTarget);
+
+  importData.forEach(row => {
+    try {
+      if (importTarget === 'clientes') {
+        const codigo = (row.codigo || row['código'] || '').toString().trim().toUpperCase();
+        const nombre = (row.nombre || '').toString().trim();
+        if (!codigo || !nombre) { errors++; return; }
+        const idx = existing.findIndex(c => c.codigo === codigo);
+        const cli = { id: idx >= 0 ? existing[idx].id : uid(), codigo, nombre, cif: row.cif||'', tel: row.tel||row.telefono||'', dir: row.dir||row.dirección||row.direccion||'', ciudad: row.ciudad||'', cp: row.cp||'', email: row.email||'', notas: row.notas||'' };
+        if (idx >= 0) existing[idx] = cli; else existing.push(cli);
+        imported++;
+      } else {
+        const codigo = (row.codigo || row['código'] || '').toString().trim().toUpperCase();
+        const nombre = (row.nombre || '').toString().trim();
+        const precio = parseFloat(row.precio || 0);
+        if (!codigo || !nombre || isNaN(precio)) { errors++; return; }
+        const idx = existing.findIndex(a => a.codigo === codigo);
+        const art = { id: idx >= 0 ? existing[idx].id : uid(), codigo, nombre, precio, categoria: row.categoria||'', unidad: row.unidad||'ud', stock: parseInt(row.stock)||0, desc: row.desc||row.descripcion||row.descripción||'' };
+        if (idx >= 0) existing[idx] = art; else existing.push(art);
+        imported++;
+      }
+    } catch { errors++; }
+  });
+
+  DB.set(importTarget, existing);
+  closeAllModals();
+  if (importTarget === 'clientes') renderClientes(); else renderArticulos();
+  toast(`✅ ${imported} registros importados${errors ? ', ' + errors + ' errores' : ''}`);
+}
+
+// ── MODAL HELPERS ────────────────────────────────────────
+function openModal(id) {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllModals() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+}
+
+// ── MISC HELPERS ─────────────────────────────────────────
+function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v ?? ''; }
+function setTxt(id, v) { const el = document.getElementById(id); if (el) el.textContent = v ?? ''; }
+function showError(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.style.display = 'block'; } }
+function hideError(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type ? type : '';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function togglePass(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+function badgeEstado(e) {
+  const labels = { pendiente:'⏳ Pendiente', proceso:'🔄 Proceso', enviado:'🚚 Enviado', entregado:'✅ Entregado', cancelado:'❌ Cancelado' };
+  return `<span class="badge badge-${e}">${labels[e]||e}</span>`;
+}
+
+</script>
+<script>
+// Fix: run sidebar check after app init
+setTimeout(updateSidebarForScreenSize, 100);
+</script>
+</body>
+</html>
